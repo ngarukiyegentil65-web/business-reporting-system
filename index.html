@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BizTrack | Business Reporting System</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f3f5f9;color:#202b3c}
+.sidebar{position:fixed;width:245px;height:100vh;background:#14243a;color:white;padding:25px 18px}
+.logo{font-size:25px;font-weight:bold;margin-bottom:40px;color:#52d6a0}
+.logo span{color:white}
+.nav{display:block;padding:14px;margin:7px 0;border-radius:9px;color:#c5d0df;text-decoration:none;cursor:pointer}
+.nav:hover,.nav.active{background:#29435e;color:white}
+.main{margin-left:245px;padding:30px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
+header h1{font-size:26px}
+.profile{display:flex;align-items:center;gap:12px}
+.profile img{width:43px;height:43px;border-radius:50%;object-fit:cover;background:#ddd}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:25px}
+.card{background:white;padding:23px;border-radius:13px;box-shadow:0 3px 12px #00000008}
+.card p{color:#8994a4;font-size:13px;margin-bottom:13px}
+.card h2{font-size:25px;color:#192b43}
+.card small{color:#16a477}
+.panel{background:white;padding:23px;border-radius:13px;margin-bottom:22px;box-shadow:0 3px 12px #00000008}
+.panel h2{margin-bottom:20px;font-size:19px}
+button{border:0;padding:11px 17px;border-radius:7px;background:#13a77b;color:white;cursor:pointer;font-weight:bold}
+button:hover{opacity:.85}
+input,select{padding:12px;border:1px solid #dce1e8;border-radius:7px;width:100%;margin:7px 0 14px}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+table{width:100%;border-collapse:collapse;min-width:500px}
+th,td{text-align:left;padding:14px;border-bottom:1px solid #edf0f4;font-size:14px}
+th{color:#8490a0;background:#f8fafc}
+.table-wrap{overflow-x:auto}
+.page{display:none}
+.page.active{display:block}
+.tag{background:#e1f7ef;color:#12865f;padding:5px 9px;border-radius:20px;font-size:12px}
+.danger{background:#e84c4c}
+.chart{display:flex;align-items:end;gap:15px;height:180px;padding:15px 0}
+.bar{background:#19ae83;border-radius:6px 6px 0 0;flex:1;min-width:15px}
+.bar-area{flex:1;text-align:center;font-size:11px;color:#8994a4}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.sidebar{width:190px}.main{margin-left:190px}}
+@media(max-width:600px){.sidebar{position:relative;width:100%;height:auto;padding:12px}.logo{margin:5px}.nav{display:inline-block;padding:9px;font-size:12px}.main{margin:0;padding:15px}.cards{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr}header h1{font-size:19px}}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+<div class="logo">Biz<span>Track.</span></div>
+<a class="nav active" onclick="showPage('dashboard',this)">▦ Dashboard</a>
+<a class="nav" onclick="showPage('sales',this)">↗ Sales</a>
+<a class="nav" onclick="showPage('expenses',this)">↘ Expenses</a>
+<a class="nav" onclick="showPage('inventory',this)">▤ Inventory</a>
+<a class="nav" onclick="showPage('reports',this)">▧ Reports</a>
+<a class="nav" onclick="showPage('settings',this)">⚙ Settings</a>
+</aside>
+
+<main class="main">
+<header>
+<div><h1 id="heading">Business Overview</h1><p style="color:#8994a4;margin-top:6px">Manage your business intelligently.</p></div>
+<div class="profile">
+<img id="adminImage" src="https://placehold.co/100x100?text=Admin">
+<div><b id="adminName">Administrator</b><br><small>Business Admin</small></div>
+</div>
+</header>
+
+<section id="dashboard" class="page active">
+<div class="cards">
+<div class="card"><p>Total Sales</p><h2 id="totalSales">RWF 0</h2><small>Recorded revenue</small></div>
+<div class="card"><p>Total Expenses</p><h2 id="totalExpenses">RWF 0</h2><small>Business spending</small></div>
+<div class="card"><p>Net Profit</p><h2 id="netProfit">RWF 0</h2><small>Sales minus expenses</small></div>
+<div class="card"><p>Products</p><h2 id="productCount">0</h2><small>Inventory items</small></div>
+</div>
+<div class="panel">
+<h2>Sales Overview</h2>
+<div class="chart" id="chart"></div>
+</div>
+<div class="panel">
+<h2>Recent Transactions</h2>
+<div class="table-wrap"><table><thead><tr><th>Type</th><th>Description</th><th>Amount</th><th>Date</th></tr></thead><tbody id="recent"></tbody></table></div>
+</div>
+</section>
+
+<section id="sales" class="page">
+<div class="panel">
+<h2>Record New Sale</h2>
+<div class="form-grid">
+<div>Product<input id="saleProduct" placeholder="e.g. Rice"></div>
+<div>Quantity<input id="saleQty" type="number" min="1" placeholder="Quantity"></div>
+<div>Unit Price (RWF)<input id="salePrice" type="number" min="0" placeholder="Price"></div>
+<div>Customer<input id="saleCustomer" placeholder="Customer name"></div>
+</div>
+<button onclick="addSale()">Save Sale</button>
+</div>
+<div class="panel"><h2>Sales History</h2><div class="table-wrap"><table><thead><tr><th>Product</th><th>Customer</th><th>Quantity</th><th>Amount</th><th>Date</th></tr></thead><tbody id="salesList"></tbody></table></div></div>
+</section>
+
+<section id="expenses" class="page">
+<div class="panel">
+<h2>Record Business Expense</h2>
+<div class="form-grid">
+<div>Description<input id="expenseName" placeholder="e.g. Transport"></div>
+<div>Category<select id="expenseCategory"><option>Transport</option><option>Rent</option><option>Salaries</option><option>Utilities</option><option>Other</option></select></div>
+<div>Amount (RWF)<input id="expenseAmount" type="number" min="0" placeholder="Amount"></div>
+</div>
+<button onclick="addExpense()">Save Expense</button>
+</div>
+<div class="panel"><h2>Expense Records</h2><div class="table-wrap"><table><thead><tr><th>Description</th><th>Category</th><th>Amount</th><th>Date</th></tr></thead><tbody id="expensesList"></tbody></table></div></div>
+</section>
+
+<section id="inventory" class="page">
+<div class="panel">
+<h2>Add Inventory Product</h2>
+<div class="form-grid">
+<div>Product Name<input id="productName" placeholder="Product name"></div>
+<div>Quantity<input id="productQty" type="number" min="0" placeholder="Stock quantity"></div>
+<div>Buying Price<input id="buyPrice" type="number" min="0" placeholder="Buying price"></div>
+<div>Selling Price<input id="sellPrice" type="number" min="0" placeholder="Selling price"></div>
+</div>
+<button onclick="addProduct()">Add Product</button>
+</div>
+<div class="panel"><h2>Inventory List</h2><div class="table-wrap"><table><thead><tr><th>Product</th><th>Quantity</th><th>Buying Price</th><th>Selling Price</th></tr></thead><tbody id="inventoryList"></tbody></table></div></div>
+</section>
+
+<section id="reports" class="page">
+<div class="panel">
+<h2>Business Financial Report</h2>
+<p style="margin:15px 0">Total Revenue: <b id="reportSales"></b></p>
+<p style="margin:15px 0">Total Expenses: <b id="reportExpenses"></b></p>
+<p style="margin:15px 0">Net Profit: <b id="reportProfit"></b></p>
+<button onclick="window.print()">Print Report</button>
+</div>
+</section>
+
+<section id="settings" class="page">
+<div class="panel">
+<h2>Administrator Profile</h2>
+<label>Administrator Name</label>
+<input id="newAdmin" placeholder="Enter administrator name">
+<label>Change Profile Picture</label>
+<input type="file" id="photoInput" accept="image/*">
+<button onclick="saveSettings()">Save Profile</button>
+</div>
+<div class="panel">
+<h2>Business Information</h2>
+<label>Business Name</label>
+<input id="businessName" placeholder="Enter business name">
+<button onclick="saveBusiness()">Save Business Name</button>
+</div>
+</section>
+</main>
+
+<script>
+let sales=JSON.parse(localStorage.getItem('bt_sales')||'[]');
+let expenses=JSON.parse(localStorage.getItem('bt_expenses')||'[]');
+let products=JSON.parse(localStorage.getItem('bt_products')||'[]');
+
+function money(n){return 'RWF '+Number(n).toLocaleString('en-US')}
+function save(){
+localStorage.setItem('bt_sales',JSON.stringify(sales));
+localStorage.setItem('bt_expenses',JSON.stringify(expenses));
+localStorage.setItem('bt_products',JSON.stringify(products));
+}
+function showPage(id,el){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
+el.classList.add('active');
+document.getElementById('heading').textContent=id.charAt(0).toUpperCase()+id.slice(1);
+render();
+}
+function addSale(){
+let name=saleProduct.value.trim(),qty=Number(saleQty.value),price=Number(salePrice.value);
+if(!name||qty<=0||price<=0)return alert('Please enter valid sale details.');
+sales.unshift({name,qty,price,customer:saleCustomer.value||'Walk-in customer',date:new Date().toLocaleDateString()});
+save();saleProduct.value='';saleQty.value='';salePrice.value='';saleCustomer.value='';render();alert('Sale recorded successfully!');
+}
+function addExpense(){
+let name=expenseName.value.trim(),amount=Number(expenseAmount.value);
+if(!name||amount<=0)return alert('Enter a valid expense.');
+expenses.unshift({name,category:expenseCategory.value,amount,date:new Date().toLocaleDateString()});
+save();expenseName.value='';expenseAmount.value='';render();alert('Expense recorded!');
+}
+function addProduct(){
+let name=productName.value.trim(),qty=Number(productQty.value),buy=Number(buyPrice.value),sell=Number(sellPrice.value);
+if(!name||qty<0||buy<0||sell<=0)return alert('Enter valid product information.');
+products.push({name,qty,buy,sell});
+save();productName.value='';productQty.value='';buyPrice.value='';sellPrice.value='';render();alert('Product added!');
+}
+function saveSettings(){
+if(newAdmin.value.trim()){localStorage.setItem('bt_admin',newAdmin.value.trim());}
+let file=photoInput.files[0];
+if(file){let reader=new FileReader();reader.onload=e=>{localStorage.setItem('bt_photo',e.target.result);render()};reader.readAsDataURL(file);}
+render();alert('Profile saved!');
+}
+function saveBusiness(){
+localStorage.setItem('bt_business',businessName.value);
+alert('Business name saved!');
+}
+function render(){
+let revenue=sales.reduce((a,s)=>a+s.qty*s.price,0);
+let spending=expenses.reduce((a,e)=>a+e.amount,0);
+totalSales.textContent=money(revenue);
+totalExpenses.textContent=money(spending);
+netProfit.textContent=money(revenue-spending);
+productCount.textContent=products.length;
+salesList.innerHTML=sales.map(s=>`<tr><td>${escapeHTML(s.name)}</td><td>${escapeHTML(s.customer)}</td><td>${s.qty}</td><td>${money(s.qty*s.price)}</td><td>${s.date}</td></tr>`).join('');
+expensesList.innerHTML=expenses.map(e=>`<tr><td>${escapeHTML(e.name)}</td><td>${escapeHTML(e.category)}</td><td>${money(e.amount)}</td><td>${e.date}</td></tr>`).join('');
+inventoryList.innerHTML=products.map(p=>`<tr><td>${escapeHTML(p.name)}</td><td>${p.qty}</td><td>${money(p.buy)}</td><td>${money(p.sell)}</td></tr>`).join('');
+recent.innerHTML=[...sales.map(s=>({type:'Sale',name:s.name,amount:s.qty*s.price,date:s.date})),...expenses.map(e=>({type:'Expense',name:e.name,amount:e.amount,date:e.date}))].slice(0,8).map(x=>`<tr><td>${x.type}</td><td>${escapeHTML(x.name)}</td><td>${money(x.amount)}</td><td>${x.date}</td></tr>`).join('');
+reportSales.textContent=money(revenue);
+reportExpenses.textContent=money(spending);
+reportProfit.textContent=money(revenue-spending);
+adminName.textContent=localStorage.getItem('bt_admin')||'Administrator';
+adminImage.src=localStorage.getItem('bt_photo')||'https://placehold.co/100x100?text=Admin';
+let months=['Jan','Feb','Mar','Apr','May','Jun','Jul'];
+let values=months.map((m,i)=>sales.filter(s=>new Date(s.date).getMonth()===i).reduce((a,s)=>a+s.qty*s.price,0));
+let max=Math.max(...values,1);
+chart.innerHTML=months.map((m,i)=>`<div class="bar-area"><div class="bar" style="height:${Math.max(5,values[i]/max*135)}px"></div>${m}</div>`).join('');
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+businessName.value=localStorage.getItem('bt_business')||'';
+render();
+</script>
+</body>
+</html>
